@@ -1,0 +1,33 @@
+# ---------- Secrets (never commit these) ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Python ----------
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---------- Databases and uploaded files ----------
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+
+# ---------- Node / React ----------
+node_modules/
+dist/
+build/
+
+# ---------- Logs ----------
+*.log
+npm-debug.log*
+
+# ---------- Editor and operating system ----------
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
