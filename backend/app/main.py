@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from .database import Base, engine
+from . import models
 
 app = FastAPI(title="AI Study Plan Generator API", version="0.1.0")
+Base.metadata.create_all(bind=engine)
 
 # CORS: allow our React app (running on port 5173) to call this backend.
 app.add_middleware(
