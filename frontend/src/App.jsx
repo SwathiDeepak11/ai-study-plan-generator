@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import NewCourse from "./pages/NewCourse";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
+import StudyPlan from "./pages/StudyPlan";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/new" element={<NewCourse />} />
         <Route path="/courses/:id" element={<CourseDetail />} />
+        <Route path="/courses/:id/plan" element={<StudyPlan />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
