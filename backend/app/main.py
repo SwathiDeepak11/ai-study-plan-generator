@@ -1,21 +1,25 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import Base, engine
-from . import models
-from .routers import auth
 
-app = FastAPI(title="AI Study Plan Generator API", version="0.1.0")
+from app import models  # noqa: F401  (this import registers the tables)
+from app.config import settings
+from app.database import Base, engine
+from app.routers import auth
+
 Base.metadata.create_all(bind=engine)
 
-# CORS: allow our React app (running on port 5173) to call this backend.
+app = FastAPI(title="AI Study Plan Generator API", version="0.2.0")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=settings.origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 app.include_router(auth.router)
+
 
 @app.get("/")
 def read_root():
