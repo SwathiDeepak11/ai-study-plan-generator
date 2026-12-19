@@ -50,3 +50,50 @@ class Topic(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     course: Mapped["Course"] = relationship(back_populates="topics")
+
+    
+
+class StudyPlan(Base):
+    __tablename__ = "study_plans"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), unique=True, index=True)
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    daily_minutes: Mapped[int] = mapped_column(Integer)
+    compressed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    course: Mapped["Course"] = relationship()
+    days: Mapped[list["PlanDay"]] = relationship(
+        back_populates="plan", cascade="all, delete-orphan", order_by="PlanDay.study_date"
+    )
+
+
+class PlanDay(Base):
+    __tablename__ = "plan_days"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("study_plans.id", ondelete="CASCADE"), index=True)
+    study_date: Mapped[date] = mapped_column(Date)
+    is_completed: Mapped[bool] = mapped_column(Boolean, default=False)
+    notes: Mapped[str] = mapped_column(Text, default="")
+
+    plan: Mapped["StudyPlan"] = relationship(back_populates="days")
+    items: Mapped[list["PlanItem"]] = relationship(
+        back_populates="day", cascade="all, delete-orphan", order_by="PlanItem.id"
+    )
+
+
+class PlanItem(Base):
+    __tablename__ = "plan_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_day_id: Mapped[int] = mapped_column(ForeignKey("plan_days.id", ondelete="CASCADE"), index=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), index=True)
+    minutes: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(10), default="study")
+    is_completed: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    day: Mapped["PlanDay"] = relationship(back_populates="items")
+    topic: Mapped["Topic"] = relationship()
