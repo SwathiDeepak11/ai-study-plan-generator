@@ -21,6 +21,8 @@ export default function Navbar() {
             Dashboard
           </NavLink>
           <NavLink to="/courses">Courses</NavLink>
+          <NavLink to="/study">Study</NavLink>
+          <NavLink to="/progress">Progress</NavLink>
           <span className="muted small">{user?.full_name}</span>
           <button className="btn btn-sm" onClick={handleLogout}>
             Log out
