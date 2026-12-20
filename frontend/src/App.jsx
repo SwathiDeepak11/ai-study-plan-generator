@@ -8,6 +8,9 @@ import NewCourse from "./pages/NewCourse";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import StudyPlan from "./pages/StudyPlan";
+import AttemptReview from "./pages/AttemptReview";
+import QuizTake from "./pages/QuizTake";
+import Quizzes from "./pages/Quizzes";
 import Flashcards from "./pages/Flashcards";
 import Progress from "./pages/Progress";
 import StudySession from "./pages/StudySession";
@@ -23,6 +26,9 @@ export default function App() {
         <Route path="/courses/new" element={<NewCourse />} />
         <Route path="/courses/:id" element={<CourseDetail />} />
         <Route path="/courses/:id/plan" element={<StudyPlan />} />
+        <Route path="/courses/:id/quizzes" element={<Quizzes />} />
+        <Route path="/quizzes/:quizId" element={<QuizTake />} />
+        <Route path="/attempts/:attemptId" element={<AttemptReview />} />
         <Route path="/courses/:id/flashcards" element={<Flashcards />} />
         <Route path="/study" element={<StudySession />} />
         <Route path="/progress" element={<Progress />} />
