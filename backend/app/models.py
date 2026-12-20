@@ -114,3 +114,20 @@ class StudySession(Base):
 
     course: Mapped["Course"] = relationship()
     topic: Mapped["Topic | None"] = relationship()
+
+    
+
+class Flashcard(Base):
+    __tablename__ = "flashcards"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), index=True)
+    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id", ondelete="SET NULL"), nullable=True)
+    front: Mapped[str] = mapped_column(Text)
+    back: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(10), default="manual")
+    times_known: Mapped[int] = mapped_column(Integer, default=0)
+    times_missed: Mapped[int] = mapped_column(Integer, default=0)
+    interval_days: Mapped[int] = mapped_column(Integer, default=0)
+    next_review_date: Mapped[date] = mapped_column(Date, default=date.today)

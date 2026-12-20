@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  (this import registers the tables)
 from app.config import settings
 from app.database import Base, engine
-from app.routers import analytics, auth, courses, plans, sessions, topics
+from app.routers import analytics, auth, courses, flashcards, plans, sessions, topics
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +24,7 @@ app.include_router(topics.router)
 app.include_router(plans.router)
 app.include_router(sessions.router)
 app.include_router(analytics.router)
+app.include_router(flashcards.router)
 
 @app.get("/")
 def read_root():
