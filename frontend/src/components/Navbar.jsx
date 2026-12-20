@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -23,6 +24,8 @@ export default function Navbar() {
           <NavLink to="/courses">Courses</NavLink>
           <NavLink to="/study">Study</NavLink>
           <NavLink to="/progress">Progress</NavLink>
+          <NavLink to="/calendar">Calendar</NavLink>
+          <NotificationBell />
           <span className="muted small">{user?.full_name}</span>
           <button className="btn btn-sm" onClick={handleLogout}>
             Log out

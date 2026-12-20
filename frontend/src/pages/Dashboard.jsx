@@ -5,6 +5,7 @@ import Alert from "../components/Alert";
 import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
 import ProgressBar from "../components/ProgressBar";
+import Reminders from "../components/Reminders";
 import { useAuth } from "../context/AuthContext";
 import { examLabel } from "../utils/dates";
 
@@ -35,6 +36,7 @@ export default function Dashboard() {
           Add a course
         </Link>
       </div>
+      <Reminders />
 
       {courses.length === 0 ? (
         <EmptyState title="No courses yet" text="Add a course and paste or upload its syllabus to get started.">
