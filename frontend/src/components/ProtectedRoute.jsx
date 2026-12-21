@@ -14,7 +14,9 @@ export default function ProtectedRoute() {
     <>
       <Navbar />
       <main className="container page">
-        <Outlet />
+        <div key={location.pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
     </>
   );

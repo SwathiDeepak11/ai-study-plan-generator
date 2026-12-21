@@ -4,8 +4,9 @@ import api, { errorMessage } from "../api/axios";
 import Alert from "../components/Alert";
 import EmptyState from "../components/EmptyState";
 import Loader from "../components/Loader";
-import ProgressBar from "../components/ProgressBar";
+import ProgressRing from "../components/ProgressRing";
 import Reminders from "../components/Reminders";
+import TiltCard from "../components/TiltCard";
 import { useAuth } from "../context/AuthContext";
 import { examLabel } from "../utils/dates";
 
@@ -36,6 +37,7 @@ export default function Dashboard() {
           Add a course
         </Link>
       </div>
+
       <Reminders />
 
       {courses.length === 0 ? (
@@ -47,38 +49,37 @@ export default function Dashboard() {
       ) : (
         <>
           <div className="grid">
-            <div className="card">
-              <div className="muted small">Courses</div>
-              <div className="stat-value">{courses.length}</div>
-            </div>
-            <div className="card">
-              <div className="muted small">Topics completed</div>
-              <div className="stat-value">
-                {doneTopics} / {totalTopics}
+            <div className="card course-card">
+              <ProgressRing value={overall} size={88} label="Overall progress" />
+              <div>
+                <div className="muted small">Overall progress</div>
+                <div className="stat-value">{doneTopics} / {totalTopics}</div>
+                <div className="muted small">topics completed</div>
               </div>
             </div>
             <div className="card">
-              <div className="muted small">Overall progress</div>
-              <div className="stat-value">{Math.round(overall)}%</div>
-              <ProgressBar value={overall} label="Overall progress" />
+              <div className="muted small">Courses</div>
+              <div className="stat-value">{courses.length}</div>
             </div>
           </div>
 
           <h2>Your courses</h2>
           <div className="grid">
-            {courses.map((course) => (
-              <Link key={course.id} to={`/courses/${course.id}`} className="card hoverable">
-                <h3>{course.title}</h3>
-                <p className="muted small">{examLabel(course.exam_date)}</p>
-                <ProgressBar
-                  value={course.topic_count ? (100 * course.completed_topics) / course.topic_count : 0}
-                  label={`${course.title} progress`}
-                />
-                <p className="muted small">
-                  {course.completed_topics} of {course.topic_count} topics done
-                </p>
-              </Link>
-            ))}
+            {courses.map((course) => {
+              const percent = course.topic_count ? (100 * course.completed_topics) / course.topic_count : 0;
+              return (
+                <TiltCard key={course.id} to={`/courses/${course.id}`} className="course-card">
+                  <ProgressRing value={percent} size={72} stroke={8} label={`${course.title} progress`} />
+                  <div>
+                    <h3>{course.title}</h3>
+                    <p className="muted small">{examLabel(course.exam_date)}</p>
+                    <p className="muted small">
+                      {course.completed_topics} of {course.topic_count} topics done
+                    </p>
+                  </div>
+                </TiltCard>
+              );
+            })}
           </div>
         </>
       )}
