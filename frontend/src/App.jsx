@@ -8,6 +8,7 @@ import NewCourse from "./pages/NewCourse";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import StudyPlan from "./pages/StudyPlan";
+import Assistant from "./pages/Assistant";
 import AiTools from "./pages/AiTools";
 import Calendar from "./pages/Calendar";
 import Notifications from "./pages/Notifications";
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/courses/new" element={<NewCourse />} />
         <Route path="/courses/:id" element={<CourseDetail />} />
         <Route path="/courses/:id/plan" element={<StudyPlan />} />
+        <Route path="/courses/:id/assistant" element={<Assistant />} />
         <Route path="/courses/:id/ai" element={<AiTools />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/notifications" element={<Notifications />} />
