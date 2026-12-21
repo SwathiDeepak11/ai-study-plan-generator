@@ -9,6 +9,8 @@ export default function CourseTabs({ courseId }) {
       <NavLink to={`/courses/${courseId}/plan`}>Study plan</NavLink>
       <NavLink to={`/courses/${courseId}/flashcards`}>Flashcards</NavLink>
       <NavLink to={`/courses/${courseId}/quizzes`}>Quizzes</NavLink>
+      <NavLink to={`/courses/${courseId}/ai`}>AI tools</NavLink>
+      <NavLink to={`/courses/${courseId}/assistant`}>Assistant</NavLink>
     </nav>
   );
 }
