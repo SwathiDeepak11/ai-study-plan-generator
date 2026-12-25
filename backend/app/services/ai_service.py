@@ -1,5 +1,6 @@
 import json
 import re
+import time
 
 import httpx
 from fastapi import HTTPException
@@ -9,25 +10,50 @@ from app.config import settings
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
 MAX_SYLLABUS_CHARS = 30000
 MAX_TOPICS = 200
+BUSY_CODES = {500, 502, 503, 504}
+
+
+def _send(model: str, body: dict):
+    """Sends one request to one Gemini model."""
+    url = f"{API_ROOT}/models/{model}:generateContent"
+    try:
+        return httpx.post(url, json=body, headers={"x-goog-api-key": settings.gemini_api_key}, timeout=120)
+    except httpx.HTTPError:
+        raise HTTPException(502, "Could not reach Gemini. Check your internet connection and try again.")
 
 
 def generate_json(prompt: str):
-    """Sends a prompt to Gemini and returns the answer as parsed JSON."""
+    """Sends a prompt to Gemini and returns the answer as parsed JSON.
+
+    If Gemini is overloaded (errors 500, 502, 503, 504) we wait a little and try again,
+    and then try the backup model (GEMINI_FALLBACK_MODEL) if you set one.
+    """
     if not settings.gemini_api_key or not settings.gemini_model:
         raise HTTPException(
             503, "AI is not set up yet. Add GEMINI_API_KEY and GEMINI_MODEL to backend/.env and restart the server."
         )
 
-    url = f"{API_ROOT}/models/{settings.gemini_model}:generateContent"
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
     }
-    try:
-        response = httpx.post(url, json=body, headers={"x-goog-api-key": settings.gemini_api_key}, timeout=120)
-    except httpx.HTTPError:
-        raise HTTPException(502, "Could not reach Gemini. Check your internet connection and try again.")
+    models = [settings.gemini_model]
+    if settings.gemini_fallback_model and settings.gemini_fallback_model != settings.gemini_model:
+        models.append(settings.gemini_fallback_model)
 
+    response = None
+    for model in models:
+        for attempt in range(3):
+            response = _send(model, body)
+            if response.status_code not in BUSY_CODES:
+                break
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))  # wait 2 seconds, then 4 seconds
+        if response.status_code not in BUSY_CODES:
+            break
+
+    if response.status_code in BUSY_CODES:
+        raise HTTPException(503, "Gemini is very busy right now. Please wait a minute and try again.")
     if response.status_code == 429:
         raise HTTPException(429, "Gemini rate limit reached. Wait a minute and try again.")
     if response.status_code == 404:
